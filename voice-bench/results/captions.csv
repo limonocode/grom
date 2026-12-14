@@ -1,0 +1,6 @@
+turn,topic,status,first_packet_ms,audio_frames,captions_match
+1,Greeting,complete,651.6,22,true
+2,Addition,complete,711.8,16,true
+3,Capital of France,complete,533.7,11,true
+4,Color of grass,complete,573.5,16,true
+5,Word repetition,complete,904.7,16,true

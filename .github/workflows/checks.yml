@@ -1,0 +1,37 @@
+name: Reproduce Grom checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recompute published timings and test the scorer
+        run: |
+          python voice-bench/score.py
+          python voice-bench/test_score.py
+      - uses: actions/checkout@v4
+        with:
+          repository: limonocode/grom-server
+          ref: 249477b8aeaa9c96a06ec95eb9f29e84ea49c5be
+          path: grom-server
+          persist-credentials: false
+      - name: Install Opus and Grom Server with test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopus0
+          python -m pip install "./grom-server/server[dev]"
+      - name: Test both directions and revoke permission mid-request
+        working-directory: grom-server/server
+        run: python -B - < ../../check_handoff.py
+      - name: Stream thirty mock turns over loopback
+        working-directory: grom-server/server
+        run: python -B - < ../../voice-bench/loopback/check_loopback.py

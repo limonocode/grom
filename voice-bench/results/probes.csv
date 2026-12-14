@@ -1,0 +1,12 @@
+case,run,reasoning,status,follow_up_status,first_event,first_audio_ms,socket_seconds,search_event,acknowledged_voice
+V1,initial,none,completed,completed,transcript,612.2,3.78,,
+V2,initial,none,completed,completed,transcript,528.9,2.844,,
+V3,initial,none,cancelled,completed,transcript,523.4,2.36,,
+V4,initial,none,completed,,transcript,600.6,1.991,,
+V5,initial,none,completed,,transcript,1053.7,3.629,,
+V5,initial,high,completed,,transcript,889.2,3.537,,
+V6,initial,none,completed,,audio,995.5,3.623,,
+V7,initial,none,completed,completed,transcript,643.8,3.019,,eve
+V8,initial,none,completed,,audio,981.1,2.318,false,
+V9,initial,none,,,,,91.299,,
+V8,repeat,none,completed,,transcript,3751.7,5.5,false,

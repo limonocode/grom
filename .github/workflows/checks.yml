@@ -18,6 +18,7 @@ jobs:
         run: |
           python voice-bench/score.py
           python voice-bench/test_score.py
+          python voice-bench/test_compare.py
       - uses: actions/checkout@v4
         with:
           repository: limonocode/grom-server

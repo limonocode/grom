@@ -1,5 +1,7 @@
 # Grom Voice Bench
 
+[New paired protocol](PAIRED.md) · [Generate and score a comparison](compare.py) · [Automated checks](test_compare.py)
+
 How long does a listener wait, and what can a developer actually verify? These experiments record different parts of a voice turn. The measurements have separate clocks and should stay separate.
 
 [Device demo](../README.md) · [Live caption data](results/captions.csv) · [Probe data](results/probes.csv) · [30-turn local check](loopback/) · [Scoring tool](score.py)

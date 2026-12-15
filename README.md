@@ -1,24 +1,14 @@
 # Grom
 
-**A voice assistant for two ESP32-S3 boards, built with the Grok Voice API.** The round SpotPear and the square Zhengchen stream speech, play replies and show captions. A self-hosted server handles pairing, conversation history and background tasks.
+**Talk to Grok on an ESP32-S3.** A self-hosted gateway streams microphone audio to the Grok Voice API and sends speech and captions back to the round SpotPear or square Zhengchen. The API key stays on your server.
 
-[Server](https://github.com/limonocode/grom-server) · [Firmware](https://github.com/limonocode/grom-firmware) · [Voice Bench](voice-bench/) · [Watch the demo in HD](media/demo.mp4) · [Test runs](https://github.com/limonocode/grom/actions/workflows/checks.yml)
+[Server](https://github.com/limonocode/grom-server) · [Firmware](https://github.com/limonocode/grom-firmware) · [Voice measurements](voice-bench/) · [Run the checks without a board](#try-it-locally) · [Test runs](https://github.com/limonocode/grom/actions/workflows/checks.yml)
 
-## Start with your own setup
-
-| Goal | Start here |
-|---|---|
-| Browse agents, find a pending decision or talk to an existing Grok Bot through a Mac | [Grom Desk](https://github.com/limonocode/grom-desk) · [Voice Dock](https://github.com/limonocode/grom-desk#voice-dock) |
-| Route a Primary Bot result to the display | [MCP guide](https://github.com/limonocode/grom-desk/blob/main/docs/MCP.md) |
-| Hear a daily agent briefing or try a phone first | [Standup](https://github.com/limonocode/grok-builder-skills/tree/main/skills/grom-standup) · [Pocket](https://github.com/limonocode/grom-desk#pocket) |
-| Preview custom expressions and check an image before hardware work | [Faces](https://github.com/limonocode/grom-desk#faces) · [Grom Doctor](https://github.com/limonocode/grom-doctor) |
-| Design a matched study for two boards | [Voice Bench protocol](voice-bench/PAIRED.md) |
-
-The ESP32-S3 USB companion for existing Grok Bot chats is a separate, host-tested Desk build. The standard gateway below uses the Voice API. The two paths have different session histories and testing requirements.
+Both physical prototypes played replies in individual sessions. In a [five-turn test](voice-bench/#live-voice-pilot) with Grok Voice, a virtual client received the first audio packet a median of **651.6 ms** after the input file ended. We still need to measure when sound reaches the listener.
 
 ## Ask in one room, pick up the answer in another
 
-What happens if you walk away while the assistant is looking something up? In this example, the first device disconnects. The server finishes the job, saves the source in the owner's inbox and makes the answer available on the second device.
+You ask when an exhibit opens and leave the room before the answer is ready. In this simulation, the first board disconnects. The server finishes the lookup and saves the answer with its source. You can ask for it on the second board.
 
 [![Simulation of a round device asking when an exhibit opens and a square device retrieving the answer after a disconnect](media/demo.gif)](media/demo.mp4)
 
@@ -29,15 +19,15 @@ What happens if you walk away while the assistant is looking something up? In th
 | Setting | Observation | How to check it |
 |---|---|---|
 | Physical prototypes | Both boards produced audible replies in separate sessions. A voice command lowered the SpotPear volume. Some connections ended early. | Owner observations on localized builds, December 13, 2026. The public releases contain English source code. |
-| Live Grok Voice with a virtual client | Five synthetic Russian turns completed. The median time from the end of the input file to the first audio packet was **652 ms**. | [Five measurements](voice-bench/results/captions.csv) · [Method and limits](voice-bench/#live-voice-pilot) |
+| Live Grok Voice with a virtual client | Five synthetic Russian turns completed. The median time from the end of the input file to the first audio packet was **651.6 ms**. | [Five measurements](voice-bench/results/captions.csv) · [Method and limits](voice-bench/#live-voice-pilot) |
 | Server handoff with simulated devices | Both directions passed. A repeated tool call produced one lookup. Revoking the originating device before completion blocked delivery. | [Run the handoff check](check_handoff.py) |
 | Local voice gateway | One virtual client completed **30/30** turns and decoded 600 Opus frames from the mock server. | [Loopback test and timings](voice-bench/loopback/) |
 
-The API key stays on the server. Live sessions send audio to the voice provider and can incur charges. The checks below run without a key, a microphone or a device.
+Live sessions send audio to the voice provider and can incur charges. The checks below run without a key, a microphone or a device.
 
 ## Try it locally
 
-Inspect the recorded results with standard Python 3.11 or newer.
+Use Python 3.11 or newer to recompute the timings from the recorded data. The first line should read `Live pilot | 5/5 captions matched | median 651.6 ms`.
 
 ```sh
 git clone https://github.com/limonocode/grom.git
@@ -61,6 +51,18 @@ python -B - < ../../voice-bench/loopback/check_loopback.py
 The first check prints two PASS lines. It pairs two profiles to one test owner and a control device to another. Each direction runs once with normal access and once with access revoked while the lookup is pending. The second check starts a local WebSocket server and prints one JSON report after about 40 seconds.
 
 For a visual walkthrough, [run the dashboard demo](https://github.com/limonocode/grom-server/tree/v0.2.0-alpha.1#run-the-offline-demo). For hardware, read the [board profiles and recovery instructions](https://github.com/limonocode/grom-firmware) before flashing.
+
+## Start with your own setup
+
+| Goal | Start here |
+|---|---|
+| Review agent updates or prepare a draft in an existing Grok Bot chat on a Mac | [Grom Desk](https://github.com/limonocode/grom-desk) · [Voice Dock](https://github.com/limonocode/grom-desk#voice-dock) |
+| Set up the experimental Primary Bot return path | [MCP guide](https://github.com/limonocode/grom-desk/blob/main/docs/MCP.md) |
+| Hear a daily agent briefing or try a phone first | [Standup](https://github.com/limonocode/grok-builder-skills/tree/main/skills/grom-standup) · [Pocket](https://github.com/limonocode/grom-desk#pocket) |
+| Preview custom expressions and check an image before hardware work | [Faces](https://github.com/limonocode/grom-desk#faces) · [Grom Doctor](https://github.com/limonocode/grom-doctor) |
+| Design a matched study for two boards | [Voice Bench protocol](voice-bench/PAIRED.md) |
+
+The ESP32-S3 USB companion for existing Grok Bot chats is a separate, host-tested Desk build. The standard Grom gateway uses the Voice API. The two paths have different session histories and testing requirements.
 
 ## How the handoff works
 
